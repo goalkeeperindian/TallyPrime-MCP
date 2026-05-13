@@ -1,36 +1,21 @@
-import { Server } from "@modelcontextprotocol/sdk/server/index.js";
-import { SSEServerTransport } from "@modelcontextprotocol/sdk/server/sse.js";
+import express from "express";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 
-const server = new Server(
-  {
-    name: "tally-mcp",
-    version: "1.0.0",
-  },
-  {
-    capabilities: {
-      tools: {},
-    },
-  }
-);
+const app = express();
 
-server.setRequestHandler("tools/list", async () => {
-  return {
-    tools: [
-      {
-        name: "get_companies",
-        description: "Get companies from Tally",
-        inputSchema: {
-          type: "object",
-          properties: {},
-        },
-      },
-    ],
-  };
+app.use(express.json());
+
+const server = new McpServer({
+  name: "tally-mcp",
+  version: "1.0.0",
 });
 
-server.setRequestHandler("tools/call", async (request) => {
-
-  if (request.params.name === "get_companies") {
+server.tool(
+  "get_companies",
+  "Get companies from Tally",
+  {},
+  async () => {
 
     const xmlRequest = `
 <ENVELOPE>
@@ -75,14 +60,25 @@ server.setRequestHandler("tools/call", async (request) => {
       ],
     };
   }
+);
 
-  throw new Error("Unknown tool");
-});
+app.post("/api/mcp", async (req, res) => {
 
-export default async function handler(req, res) {
+  const transport = new StreamableHTTPServerTransport({
+    sessionIdGenerator: undefined,
+  });
 
-  const transport = new SSEServerTransport("/api/mcp", res);
+  res.on("close", () => {
+    transport.close();
+  });
 
   await server.connect(transport);
 
-}
+  await transport.handleRequest(req, res, req.body);
+});
+
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+  console.log("MCP Server running");
+});
