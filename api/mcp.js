@@ -7,17 +7,17 @@ const app = express();
 app.use(express.json());
 
 const server = new McpServer({
-  name: "tally-mcp",
-  version: "1.0.0",
+    name: "tally-mcp",
+    version: "1.0.0",
 });
 
 server.tool(
-  "get_companies",
-  "Get companies from Tally",
-  {},
-  async () => {
+    "get_companies",
+    "Get companies from Tally",
+    {},
+    async () => {
 
-    const xmlRequest = `
+        const xmlRequest = `
 <ENVELOPE>
   <HEADER>
     <TALLYREQUEST>Export Data</TALLYREQUEST>
@@ -38,47 +38,47 @@ server.tool(
 </ENVELOPE>
 `;
 
-    const response = await fetch(
-      "https://eaten-chop-expel.ngrok-free.dev",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/xml",
-        },
-        body: xmlRequest,
-      }
-    );
+        const response = await fetch(
+            "https://scalded-linoleum-reflex.ngrok-free.dev",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/xml",
+                },
+                body: xmlRequest,
+            }
+        );
 
-    const data = await response.text();
+        const data = await response.text();
 
-    return {
-      content: [
-        {
-          type: "text",
-          text: data,
-        },
-      ],
-    };
-  }
+        return {
+            content: [
+                {
+                    type: "text",
+                    text: data,
+                },
+            ],
+        };
+    }
 );
 
 app.post("/api/mcp", async (req, res) => {
 
-  const transport = new StreamableHTTPServerTransport({
-    sessionIdGenerator: undefined,
-  });
+    const transport = new StreamableHTTPServerTransport({
+        sessionIdGenerator: undefined,
+    });
 
-  res.on("close", () => {
-    transport.close();
-  });
+    res.on("close", () => {
+        transport.close();
+    });
 
-  await server.connect(transport);
+    await server.connect(transport);
 
-  await transport.handleRequest(req, res, req.body);
+    await transport.handleRequest(req, res, req.body);
 });
 
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
-  console.log("MCP Server running");
+    console.log("MCP Server running");
 });
