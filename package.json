@@ -2,6 +2,9 @@
   "name": "tally-mcp-real",
   "version": "1.0.0",
   "type": "module",
+  "scripts": {
+    "start": "node api/mcp.js"
+  },
   "dependencies": {
     "@modelcontextprotocol/sdk": "latest",
     "zod": "latest"
